@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GrooveConnect AI — Find Your Dance Tribe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet"/>
+<style>
+/* ─────────────────────────────────────────
+   TOKENS & RESET
+───────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0A0A0A;
+  --off-black:#111318;
+  --dark:#181C24;
+  --panel:#1E2330;
+  --border:#2C3347;
+  --lime:#C8F135;
+  --lime-dim:#9BBF1A;
+  --cyan:#00E5FF;
+  --pink:#FF2D78;
+  --amber:#FFB800;
+  --purple:#9B5DFF;
+  --white:#F5F5F5;
+  --grey:#8A92A6;
+  --grey-light:#B0BAD0;
+  --r:12px;
+  --r-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--off-black);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─────────────────────────────────────────
+   NOISE OVERLAY
+───────────────────────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.4;
+}
+
+/* ─────────────────────────────────────────
+   HEADER
+───────────────────────────────────────── */
+.header{
+  position:relative;z-index:10;
+  padding:3rem 1.5rem 2.5rem;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,#0A0A0A 0%,transparent 100%);
+  overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 50%,rgba(200,241,53,0.07) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 35% at 80% 40%,rgba(0,229,255,0.06) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 60% at 50% 100%,rgba(255,45,120,0.05) 0%,transparent 70%);
+}
+.header-eyebrow{
+  display:inline-block;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--lime);background:rgba(200,241,53,0.1);
+  border:1px solid rgba(200,241,53,0.3);
+  padding:4px 14px;border-radius:999px;margin-bottom:16px;
+}
+.header h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.2rem,9vw,6.5rem);
+  line-height:.95;letter-spacing:.02em;
+  margin-bottom:8px;
+}
+.header h1 span.g1{color:var(--lime)}
+.header h1 span.g2{color:var(--white)}
+.header h1 span.g3{color:var(--cyan)}
+.header-sub{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(1rem,2.5vw,1.3rem);
+  font-style:italic;color:var(--grey-light);
+  max-width:560px;margin:0 auto 18px;line-height:1.5;
+}
+.header-pills{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+}
+.hpill{
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 12px;border-radius:999px;border:1px solid var(--border);
+  color:var(--grey);background:rgba(255,255,255,0.04);
+}
+
+/* ─────────────────────────────────────────
+   MAIN WRAPPER
+───────────────────────────────────────── */
+.wrap{
+  position:relative;z-index:5;
+  max-width:780px;margin:0 auto;
+  padding:2rem 1.25rem 5rem;
+}
+
+/* ─────────────────────────────────────────
+   SECTION TITLE
+───────────────────────────────────────── */
+.stitle{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:.06em;
+  color:var(--lime);margin-bottom:1.25rem;
+  display:flex;align-items:center;gap:10px;
+}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ─────────────────────────────────────────
+   FORM CARD
+───────────────────────────────────────── */
+.form-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:2rem 1.75rem;
+  margin-bottom:2rem;
+  position:relative;
+  overflow:hidden;
+}
+.form-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--lime),var(--cyan),var(--pink));
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.1rem;
+}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+
+label{
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--grey);
+}
+label span.req{color:var(--lime);margin-left:2px}
+
+select,input[type=range]{
+  width:100%;
+  background:var(--dark);
+  border:1.5px solid var(--border);
+  color:var(--white);
+  border-radius:var(--r-sm);
+  padding:10px 14px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:14px;
+  cursor:pointer;
+  transition:border-color .2s;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23C8F135' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:32px;
+}
+select:focus{outline:none;border-color:var(--lime)}
+select option{background:var(--dark);color:var(--white)}
+
+/* slider */
+.slider-row{display:flex;align-items:center;gap:12px}
+input[type=range]{
+  background-image:none;padding:0;
+  accent-color:var(--lime);
+  height:6px;cursor:pointer;
+}
+.slider-val{
+  font-family:'Bebas Neue',sans-serif;font-size:1.6rem;
+  color:var(--lime);min-width:28px;text-align:center;
+}
+.slider-labels{
+  display:flex;justify-content:space-between;
+  font-size:10px;color:var(--grey);letter-spacing:.04em;margin-top:3px;
+}
+
+/* submit button */
+.submit-btn{
+  width:100%;margin-top:1.75rem;
+  padding:16px;
+  background:var(--lime);
+  color:var(--black);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:.1em;
+  border:none;border-radius:var(--r);
+  cursor:pointer;
+  transition:all .18s;
+  position:relative;overflow:hidden;
+}
+.submit-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:translateX(-100%);
+  transition:transform .4s;
+}
+.submit-btn:hover{background:#d6ff3d;transform:translateY(-2px);box-shadow:0 8px 32px rgba(200,241,53,0.35)}
+.submit-btn:hover::before{transform:translateX(100%)}
+.submit-btn:active{transform:scale(.98)}
+
+/* ─────────────────────────────────────────
+   RESULTS SECTION
+───────────────────────────────────────── */
+#results{display:none;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* top match banner */
+.top-match{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.5rem 1.75rem;
+  margin-bottom:1.25rem;
+  position:relative;overflow:hidden;
+}
+.top-match::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--lime),var(--cyan));
+}
+.top-match-eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--lime);margin-bottom:6px;
+}
+.top-match-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:.04em;
+  color:var(--white);margin-bottom:12px;line-height:1.1;
+}
+
+/* score row */
+.score-row{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.1rem;
+}
+.score-chip{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:5px 14px;
+  font-size:12px;font-weight:600;
+}
+.score-chip .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.score-chip.lime .dot{background:var(--lime)}
+.score-chip.cyan .dot{background:var(--cyan)}
+.score-chip.pink .dot{background:var(--pink)}
+.score-chip.amber .dot{background:var(--amber)}
+
+/* strength bar */
+.strength-bar-wrap{margin-bottom:1.1rem}
+.strength-label{
+  display:flex;justify-content:space-between;
+  font-size:11px;color:var(--grey);margin-bottom:5px;
+  font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+}
+.strength-bar{height:8px;background:var(--dark);border-radius:999px;overflow:hidden}
+.strength-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .8s cubic-bezier(.22,1,.36,1)}
+
+/* content blocks */
+.info-block{
+  background:rgba(255,255,255,0.03);
+  border-left:3px solid var(--lime);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:12px 16px;
+  margin-bottom:10px;
+  font-size:14px;line-height:1.65;
+  color:var(--grey-light);
+}
+.info-block strong{color:var(--white);font-weight:600}
+.info-block .block-label{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--lime);margin-bottom:5px;display:block;
+}
+
+/* message template */
+.msg-box{
+  background:var(--dark);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:16px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1rem;font-style:italic;line-height:1.65;
+  color:var(--grey-light);
+  margin-bottom:10px;
+  position:relative;
+}
+.msg-box::before{
+  content:'"';
+  position:absolute;top:-10px;left:14px;
+  font-family:'Bebas Neue',sans-serif;font-size:2.5rem;
+  color:var(--cyan);opacity:0.5;line-height:1;
+}
+
+/* safety banner */
+.safety{
+  display:flex;gap:12px;align-items:flex-start;
+  background:rgba(255,184,0,0.07);
+  border:1px solid rgba(255,184,0,0.25);
+  border-radius:var(--r-sm);
+  padding:12px 14px;
+  font-size:13px;color:var(--grey-light);
+  line-height:1.5;
+  margin-top:10px;
+}
+.safety-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+
+/* ─────────────────────────────────────────
+   RESULT CARDS GRID (3 matches)
+───────────────────────────────────────── */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:1.5rem;
+}
+@media(max-width:600px){.cards-grid{grid-template-columns:1fr}}
+
+.match-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.1rem 1.15rem;
+  position:relative;overflow:hidden;
+  cursor:default;
+  transition:transform .18s,border-color .18s;
+}
+.match-card:hover{transform:translateY(-3px);border-color:var(--grey)}
+.match-card.card-1{border-top:3px solid var(--lime)}
+.match-card.card-2{border-top:3px solid var(--cyan)}
+.match-card.card-3{border-top:3px solid var(--pink)}
+
+.card-rank{
+  font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.15em;
+  color:var(--grey);margin-bottom:6px;
+}
+.card-title{
+  font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:700;
+  color:var(--white);margin-bottom:4px;line-height:1.2;
+}
+.card-score{font-size:11px;color:var(--grey);margin-bottom:8px}
+.card-score span{font-weight:700;color:var(--lime)}
+.card-why{font-size:12px;color:var(--grey-light);line-height:1.55}
+
+/* ─────────────────────────────────────────
+   PROTOTYPE NOTICE
+───────────────────────────────────────── */
+.proto-notice{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.5rem 1.75rem;
+  margin-top:2.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.proto-notice::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--pink),var(--purple),var(--cyan));
+}
+.proto-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em;
+  color:var(--pink);margin-bottom:10px;
+}
+.proto-body{
+  font-size:14px;color:var(--grey-light);line-height:1.7;
+}
+.proto-body strong{color:var(--white)}
+
+/* ─────────────────────────────────────────
+   DIVIDER
+───────────────────────────────────────── */
+.divider{
+  display:flex;align-items:center;gap:12px;margin:2rem 0;
+}
+.divider span{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.12em;color:var(--grey);white-space:nowrap}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ─────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────── */
+footer{
+  position:relative;z-index:5;
+  text-align:center;padding:2rem 1rem;
+  border-top:1px solid var(--border);
+  font-size:12px;color:var(--grey);
+  letter-spacing:.04em;
+}
+footer span{color:var(--lime)}
+
+/* ─────────────────────────────────────────
+   MISC UTILS
+───────────────────────────────────────── */
+.tag{
+  display:inline-block;
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 8px;border-radius:4px;
+  background:rgba(200,241,53,.12);color:var(--lime);
+  border:1px solid rgba(200,241,53,.25);
+  margin:2px;
+}
+.tag.cyan{background:rgba(0,229,255,.1);color:var(--cyan);border-color:rgba(0,229,255,.25)}
+.tag.pink{background:rgba(255,45,120,.1);color:var(--pink);border-color:rgba(255,45,120,.25)}
+.tag.amber{background:rgba(255,184,0,.1);color:var(--amber);border-color:rgba(255,184,0,.25)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     HEADER
+═══════════════════════════════════ -->
+<header class="header">
+  <div class="header-eyebrow">AI Prototype · Rule-Based Matching System</div>
+  <h1>
+    <span class="g1">Groove</span><span class="g2">Connect</span><br>
+    <span class="g3">AI</span>
+  </h1>
+  <p class="header-sub">Tell us who you are as a dancer — we'll match you with the right crew, class, session, mentor, or opportunity.</p>
+  <div class="header-pills">
+    <span class="hpill">Hip-Hop</span>
+    <span class="hpill">House</span>
+    <span class="hpill">Popping</span>
+    <span class="hpill">Locking</span>
+    <span class="hpill">Krump</span>
+    <span class="hpill">Waacking</span>
+    <span class="hpill">Freestyle</span>
+    <span class="hpill">Choreo</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════
+     MAIN FORM
+═══════════════════════════════════ -->
+<div class="wrap">
+
+  <div class="stitle">YOUR PROFILE</div>
+
+  <div class="form-card">
+    <div class="form-grid">
+
+      <!-- Style -->
+      <div class="field">
+        <label>Primary Style <span class="req">*</span></label>
+        <select id="style">
+          <option value="">— Select style —</option>
+          <option value="hip-hop">Hip-Hop</option>
+          <option value="house">House</option>
+          <option value="popping">Popping</option>
+          <option value="locking">Locking</option>
+          <option value="waacking">Waacking</option>
+          <option value="krump">Krump</option>
+          <option value="freestyle">Freestyle</option>
+          <option value="choreography">Choreography</option>
+        </select>
+      </div>
+
+      <!-- Experience -->
+      <div class="field">
+        <label>Experience Level <span class="req">*</span></label>
+        <select id="level">
+          <option value="">— Select level —</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="prepro">Pre-Professional</option>
+        </select>
+      </div>
+
+      <!-- Looking For -->
+      <div class="field">
+        <label>Looking For <span class="req">*</span></label>
+        <select id="seeking">
+          <option value="">— What do you need? —</option>
+          <option value="partner">Training Partner</option>
+          <option value="crew">Crew</option>
+          <option value="class">Class</option>
+          <option value="battle">Battle</option>
+          <option value="showcase">Showcase</option>
+          <option value="freestyle">Freestyle Session</option>
+          <option value="choreographer">Choreographer</option>
+          <option value="mentor">Mentor</option>
+        </select>
+      </div>
+
+      <!-- City -->
+      <div class="field">
+        <label>City / Location <span class="req">*</span></label>
+        <select id="city">
+          <option value="">— Select city —</option>
+          <option value="LA">Los Angeles, CA</option>
+          <option value="SF">San Francisco, CA</option>
+          <option value="LV">Las Vegas, NV</option>
+          <option value="NYC">New York City, NY</option>
+          <option value="CHI">Chicago, IL</option>
+          <option value="DAL">Dallas, TX</option>
+          <option value="HOU">Houston, TX</option>
+          <option value="SEA">Seattle, WA</option>
+          <option value="online">Online / Remote</option>
+          <option value="flexible">Flexible</option>
+        </select>
+      </div>
+
+      <!-- Goal -->
+      <div class="field">
+        <label>Main Goal <span class="req">*</span></label>
+        <select id="goal">
+          <option value="">— Select goal —</option>
+          <option value="foundations">Improve Foundations</option>
+          <option value="perform">Perform</option>
+          <option value="audition">Audition Prep</option>
+          <option value="battle">Battle</option>
+          <option value="community">Build Community</option>
+          <option value="choreography">Create Choreography</option>
+          <option value="confidence">Gain Confidence</option>
+        </select>
+      </div>
+
+      <!-- Availability -->
+      <div class="field">
+        <label>Availability</label>
+        <select id="availability">
+          <option value="">— When are you free? —</option>
+          <option value="weekdays">Weekdays</option>
+          <option value="weekends">Weekends</option>
+          <option value="evenings">Evenings</option>
+          <option value="flexible">Flexible</option>
+        </select>
+      </div>
+
+      <!-- Environment -->
+      <div class="field">
+        <label>Desired Environment</label>
+        <select id="environment">
+          <option value="">— What feels right? —</option>
+          <option value="lowpressure">Low-Pressure</option>
+          <option value="serious">Serious Training</option>
+          <option value="competitive">Competitive</option>
+          <option value="social">Social / Community</option>
+        </select>
+      </div>
+
+      <!-- Budget -->
+      <div class="field">
+        <label>Budget / Price Range</label>
+        <select id="budget">
+          <option value="">— Select budget —</option>
+          <option value="free">Free</option>
+          <option value="under20">Under $20</option>
+          <option value="20to40">$20 – $40</option>
+          <option value="40to75">$40 – $75</option>
+          <option value="75plus">$75+</option>
+          <option value="flexible">Flexible</option>
+        </select>
+      </div>
+
+      <!-- Comfort slider — full width -->
+      <div class="field full">
+        <label>Comfort Reaching Out <span class="req">*</span></label>
+        <div class="slider-row">
+          <span style="font-size:18px">😬</span>
+          <input type="range" id="comfort" min="1" max="10" value="5"
+                 oninput="document.getElementById('comfort-val').textContent=this.value"/>
+          <span style="font-size:18px">💪</span>
+          <span class="slider-val" id="comfort-val">5</span>
+        </div>
+        <div class="slider-labels">
+          <span>Shy — softer intro</span>
+          <span>Confident — direct outreach</span>
+        </div>
+      </div>
+
+    </div><!-- /form-grid -->
+
+    <button class="submit-btn" id="find-btn">🔥 FIND MY DANCE CONNECTIONS</button>
+  </div><!-- /form-card -->
+
+
+  <!-- ═══════════════════════════════════
+       RESULTS
+  ═══════════════════════════════════ -->
+  <div id="results">
+
+    <div class="stitle">YOUR MATCHES</div>
+
+    <!-- 3 ranked cards -->
+    <div class="cards-grid" id="cards-grid"></div>
+
+    <!-- top match deep dive -->
+    <div class="stitle">TOP MATCH DEEP DIVE</div>
+    <div class="top-match">
+      <div class="top-match-eyebrow">⭐ BEST FIT FOR YOU</div>
+      <div class="top-match-title" id="res-title"></div>
+
+      <div class="score-row" id="res-score-row"></div>
+
+      <div class="strength-bar-wrap">
+        <div class="strength-label">
+          <span>MATCH STRENGTH</span>
+          <span id="res-pct">—</span>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="res-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="info-block" id="res-why">
+        <span class="block-label">Why This Connection</span>
+        <span id="res-why-text"></span>
+      </div>
+
+      <div class="info-block" id="res-next">
+        <span class="block-label">Suggested Next Step</span>
+        <span id="res-next-text"></span>
+      </div>
+
+      <div class="info-block" style="border-left-color:var(--cyan)">
+        <span class="block-label" style="color:var(--cyan)">Message Template</span>
+        <div class="msg-box" id="res-msg"></div>
+      </div>
+
+      <div class="safety">
+        <span class="safety-icon">⚡</span>
+        <span id="res-safety"></span>
+      </div>
+
+    </div><!-- /top-match -->
+
+    <!-- prototype notice -->
+    <div class="proto-notice">
+      <div class="proto-title">⚙️ PROTOTYPE NOTICE</div>
+      <div class="proto-body">
+        <strong>GrooveConnect AI is a rule-based prototype</strong> — not a live database of dancers, studios, battles, or crews.<br><br>
+        No real listings, venues, or instructors are referenced here. All recommendations are generated by a matching algorithm that scores your profile across style, goal, budget, environment, and comfort level. <strong>Real names, studios, crews, and events have intentionally been omitted.</strong><br><br>
+        A production version would connect to a curated, verified database of dance communities, studio class schedules, open cyphers, crew audition posts, and battle event calendars — updated in real time via an API or community-sourced listings.<br><br>
+        <strong>This prototype demonstrates the matching logic, UX flow, and recommendation format that such a platform would use.</strong>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+
+  <!-- prototype notice always visible at bottom too -->
+  <div class="divider"><span>ABOUT THIS TOOL</span></div>
+  <div class="proto-notice" style="margin-top:0">
+    <div class="proto-title" style="color:var(--cyan)">WHAT IS GROOVECONNECT AI?</div>
+    <div class="proto-body">
+      GrooveConnect AI is a <strong>rule-based matching prototype</strong> designed to help street and hip-hop dancers find the right training partners, crews, classes, freestyle sessions, mentors, battles, and performance opportunities — all in one place.<br><br>
+      Dancers today piece together their community through Instagram DMs, word of mouth, group chats, and personal connections. GrooveConnect imagines a centralized platform where your style, goals, budget, and comfort level guide you to the right next step. <strong>This prototype uses logic-based scoring — not a real-time database or live listings.</strong>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <span>GrooveConnect AI</span> · Rule-Based Prototype · No real listings referenced · Built with HTML, CSS &amp; JavaScript
+</footer>
+
+
+<!-- ═══════════════════════════════════
+     MATCHING ENGINE (JavaScript)
+     
+     HOW THE SCORING WORKS:
+     ─────────────────────────────────
+     Each potential connection type starts
+     with a base score of 0. Points are added
+     based on how well the dancer's inputs
+     align with that connection type across
+     5 dimensions:
+       1. Budget tier (0-25 pts)
+       2. Goal alignment (0-20 pts)
+       3. Environment fit (0-15 pts)
+       4. Experience level (0-15 pts)
+       5. Seeking / what they want (0-25 pts)
+     
+     Total possible: 100 pts.
+     Top 3 scores are shown as match cards.
+     The highest scorer gets the deep-dive.
+═══════════════════════════════════ -->
+<script>
+/* ── CONNECTION TYPE DEFINITIONS ─────────────────────────
+   Each type has a label, a budget range it fits best,
+   a description, ideal goals, ideal environments,
+   and ideal experience levels.
+──────────────────────────────────────────────────────── */
+var CONNECTION_TYPES = [
+  {
+    id:"cypher",
+    label:"Open Cypher / Freestyle Jam",
+    emoji:"🔄",
+    budgetFit:["free","under20","flexible"],
+    goalFit:["community","confidence","foundations","battle"],
+    envFit:["lowpressure","social","competitive"],
+    levelFit:["beginner","intermediate","advanced","prepro"],
+    seekFit:["freestyle","partner","crew"],
+    priceLabel:"Usually Free – Under $20",
+    color:"lime",
+    why:"Cyphers and freestyle jams are the heartbeat of street dance culture. They're low-barrier entry points to finding training partners, building community, and getting your reps in real-time.",
+    next:"Search for community jams, open practice nights, or college campus hip-hop club events in your city. Many parks, recreation centers, and community spaces host weekly cyphers.",
+    safetyNote:"Community spaces are welcoming by nature — introduce yourself, watch before jumping in, and remember: every seasoned dancer was once a beginner in someone else's circle.",
+  },
+  {
+    id:"dropin",
+    label:"Drop-In Class / Workshop",
+    emoji:"🎓",
+    budgetFit:["20to40","under20","flexible"],
+    goalFit:["foundations","confidence","community","perform"],
+    envFit:["lowpressure","social","serious"],
+    levelFit:["beginner","intermediate"],
+    seekFit:["class","partner","mentor"],
+    priceLabel:"$15 – $40 per session",
+    color:"cyan",
+    why:"Drop-in classes give you structure, coaching, and a built-in community of people at a similar level. They're perfect for building your foundation in a supportive, low-commitment setting.",
+    next:"Look for local dance studios offering drop-in rates for hip-hop, street styles, or foundational technique. Many studios post weekly schedules on social media.",
+    safetyNote:"When trying a new class, it's totally normal to observe the vibe first. A good instructor makes everyone feel welcome. Trust your instincts if a space doesn't feel right.",
+  },
+  {
+    id:"intensive",
+    label:"Intensive / Advanced Workshop",
+    emoji:"🔥",
+    budgetFit:["40to75","20to40","flexible"],
+    goalFit:["foundations","perform","audition","battle","choreography"],
+    envFit:["serious","competitive"],
+    levelFit:["intermediate","advanced","prepro"],
+    seekFit:["class","mentor","choreographer"],
+    priceLabel:"$40 – $75 per session",
+    color:"pink",
+    why:"Intensives compress high-quality training into focused sessions, often led by seasoned instructors or working choreographers. Great for dancers ready to level up fast.",
+    next:"Search for weekend intensives, masterclasses, or multi-day workshops in your city. These often appear on dance event pages, studio newsletters, and community Facebook groups.",
+    safetyNote:"Intensives can be physically demanding. Warm up properly, know your limits, and don't hesitate to take a breather — longevity in dance is about sustainable growth.",
+  },
+  {
+    id:"privatecoach",
+    label:"Private Coach / Mentor",
+    emoji:"🎯",
+    budgetFit:["75plus","40to75","flexible"],
+    goalFit:["foundations","audition","perform","battle","choreography","confidence"],
+    envFit:["serious","competitive"],
+    levelFit:["intermediate","advanced","prepro"],
+    seekFit:["mentor","choreographer","partner"],
+    priceLabel:"$75 – $150+ per session",
+    color:"amber",
+    why:"One-on-one coaching gives you personalized attention, structured feedback, and a mentor who can accelerate your growth in ways a group class simply cannot.",
+    next:"Reach out to instructors whose style resonates with you. Many working choreographers and advanced dancers offer private lessons — especially if you message them thoughtfully and specifically.",
+    safetyNote:"For private sessions, always meet in a public or well-known studio space first. Share your session location with a friend. Trust your instincts — good mentors respect your boundaries.",
+  },
+  {
+    id:"crewaudition",
+    label:"Crew / Audition Pipeline",
+    emoji:"👥",
+    budgetFit:["free","under20","20to40","flexible"],
+    goalFit:["community","perform","battle","audition"],
+    envFit:["competitive","serious","social"],
+    levelFit:["intermediate","advanced","prepro"],
+    seekFit:["crew","battle","showcase"],
+    priceLabel:"Usually Free (invite-based)",
+    color:"lime",
+    why:"Finding your crew is one of the most powerful moves in your dance journey. Crews push each other, perform together, and build a shared identity. The right crew becomes your artistic family.",
+    next:"Attend local showcases, battles, and cyphers where crews perform. Connect with members after the show. Some crews post audition calls on Instagram — follow local dance collectives in your city.",
+    safetyNote:"Healthy crews are built on trust, respect, and shared vision. Watch how a crew treats their members before committing. A crew that lifts you up is worth a hundred that dim your shine.",
+  },
+  {
+    id:"battle",
+    label:"Battle / Competitive Event",
+    emoji:"⚔️",
+    budgetFit:["free","under20","20to40","flexible"],
+    goalFit:["battle","perform","confidence","community"],
+    envFit:["competitive","serious"],
+    levelFit:["intermediate","advanced","prepro"],
+    seekFit:["battle","crew","showcase"],
+    priceLabel:"$10 – $30 entry fee (varies)",
+    color:"pink",
+    why:"Battles sharpen your instincts, test your identity as a dancer, and introduce you to a network of serious movers. Even losing a battle teaches you more than a month of class.",
+    next:"Look for beginner or newbie-friendly battle formats — many events have lower bracket tiers specifically designed for dancers entering the competitive scene for the first time.",
+    safetyNote:"Battle culture is rooted in respect. Trash talk is part of the theater, but the best competitors honor the craft. Go in ready to learn, not just win.",
+  },
+  {
+    id:"onlinetrain",
+    label:"Online Training / Virtual Sessions",
+    emoji:"💻",
+    budgetFit:["free","under20","20to40","flexible"],
+    goalFit:["foundations","confidence","choreography","community"],
+    envFit:["lowpressure","social"],
+    levelFit:["beginner","intermediate","advanced"],
+    seekFit:["class","mentor","partner","choreographer"],
+    priceLabel:"Free – $30 per session",
+    color:"cyan",
+    why:"Online training removes geography from the equation, connecting you with instructors, partners, and communities worldwide. Great for consistent reps between in-person sessions.",
+    next:"Explore platforms offering virtual dance classes, YouTube instructor channels, and online community Discords or groups for your specific style. Many instructors offer Zoom coaching.",
+    safetyNote:"Online communities are real communities — treat people with the same respect you'd show in person. Screenshot your session location-sharing habit applies to video chats too.",
+  },
+  {
+    id:"showcase",
+    label:"Showcase / Performance Opportunity",
+    emoji:"🌟",
+    budgetFit:["free","under20","20to40","40to75","flexible"],
+    goalFit:["perform","confidence","community","choreography","audition"],
+    envFit:["social","competitive","serious"],
+    levelFit:["beginner","intermediate","advanced","prepro"],
+    seekFit:["showcase","choreographer","crew","partner"],
+    priceLabel:"Varies (some free, some ticketed)",
+    color:"amber",
+    why:"Performing in a showcase builds stage presence, accountability, and a portfolio of work. It's one of the fastest ways to grow as a dancer and connect with a broader audience.",
+    next:"Look for local student showcases, studio recitals, community dance events, and talent shows. Many cities host annual hip-hop showcases that welcome entries from independent dancers.",
+    safetyNote:"Showcases are about community celebration, not perfection. Go with full heart, support other performers, and remember: the audience is rooting for you.",
+  },
+];
+
+/* ── CITY FLAVOR TEXT ──────────────────────────────────── */
+var CITY_FLAVOR = {
+  LA: "Los Angeles has one of the world's richest street dance ecosystems — from foundational styles rooted in South Central to the global choreography industry in Hollywood. The LA scene rewards consistency and showing up.",
+  SF: "San Francisco's Bay Area scene is tight-knit and community-driven, with deep roots in breaking, popping, and tutting. The underground community tends to be welcoming to those who show genuine love for the culture.",
+  LV: "Las Vegas has a growing dance community fueled partly by the entertainment industry presence. The city hosts a mix of performance-focused and training-focused spaces, with strong connections to the touring world.",
+  NYC: "New York City is where much of hip-hop culture was born. The NYC scene blends old-school cipher culture with contemporary performance and choreography. Finding the right community here means showing up repeatedly and earning respect.",
+  CHI: "Chicago has a powerful underground dance culture with strong stepping traditions alongside hip-hop and street styles. The Chicago scene rewards humility and genuine passion for the craft.",
+  DAL: "Dallas has a thriving dance community with strong ties to both the performance world and competitive scene. The Texas circuit is active and welcoming to dancers willing to put in the work.",
+  HOU: "Houston's dance community is energetic and growing, with a culture that blends street styles with Southern hip-hop influences. The community tends to be warm and community-oriented.",
+  SEA: "Seattle has an active and tight-knit dance scene, especially in breaking and popping, with strong connections to community arts spaces and college programs.",
+  online: "Since you're open to online training, you can connect with instructors and communities from anywhere in the world. Many top choreographers and style specialists offer virtual sessions.",
+  flexible: "With flexible location preferences, you have the widest possible pool of options — both in-person locally and online with global instructors.",
+};
+
+/* ── SCORE A CONNECTION TYPE ───────────────────────────
+   Returns 0-100 score based on how well the dancer's
+   inputs align with this connection type.
+──────────────────────────────────────────────────────── */
+function scoreType(type, inputs) {
+  var score = 0;
+
+  // 1. BUDGET FIT (25 pts)
+  //    Does the dancer's budget match this connection's price range?
+  if (type.budgetFit.indexOf(inputs.budget) !== -1) score += 25;
+  else if (inputs.budget === "flexible") score += 18;
+  else score += 5; // partial credit even if mismatched
+
+  // 2. GOAL FIT (20 pts)
+  //    Does the dancer's main goal align with this connection's purpose?
+  if (type.goalFit.indexOf(inputs.goal) !== -1) score += 20;
+  else score += 5;
+
+  // 3. ENVIRONMENT FIT (15 pts)
+  //    Does the vibe match what the dancer wants?
+  if (inputs.environment && type.envFit.indexOf(inputs.environment) !== -1) score += 15;
+  else if (!inputs.environment) score += 8; // neutral if not specified
+  else score += 3;
+
+  // 4. EXPERIENCE FIT (15 pts)
+  //    Is this connection type appropriate for the dancer's level?
+  if (type.levelFit.indexOf(inputs.level) !== -1) score += 15;
+  else score += 5;
+
+  // 5. SEEKING FIT (25 pts)
+  //    Does this connection type match what the dancer says they want?
+  if (type.seekFit.indexOf(inputs.seeking) !== -1) score += 25;
+  else score += 3;
+
+  // COMFORT MODIFIER:
+  //    Low comfort (1-4): boost low-pressure, subtract from competitive
+  //    High comfort (8-10): boost competitive/direct, subtract from lowpressure
+  var comfort = inputs.comfort;
+  if (comfort <= 4) {
+    if (type.envFit.indexOf("lowpressure") !== -1 || type.envFit.indexOf("social") !== -1) score += 8;
+    if (type.envFit.indexOf("competitive") !== -1 && type.envFit.length === 1) score -= 10;
+  }
+  if (comfort >= 8) {
+    if (type.envFit.indexOf("competitive") !== -1) score += 8;
+    if (type.id === "crewaudition" || type.id === "battle") score += 5;
+  }
+
+  // BUDGET EXTRA LOGIC:
+  //    Free/under20 → boost community/freestyle options
+  if ((inputs.budget === "free" || inputs.budget === "under20") &&
+      (type.id === "cypher" || type.id === "onlinetrain")) {
+    score += 10;
+  }
+  //    75plus → boost private coaching
+  if (inputs.budget === "75plus" && type.id === "privatecoach") {
+    score += 15;
+  }
+  //    40to75 → boost intensives
+  if (inputs.budget === "40to75" && type.id === "intensive") {
+    score += 12;
+  }
+
+  // Clamp to 100
+  return Math.min(100, Math.max(0, score));
+}
+
+/* ── BUILD MESSAGE TEMPLATE ────────────────────────────
+   Adjusts tone based on comfort level (1-10).
+   Low comfort = softer, question-based opener.
+   High comfort = direct, confident opener.
+──────────────────────────────────────────────────────── */
+function buildMessage(type, inputs) {
+  var style = inputs.style.charAt(0).toUpperCase() + inputs.style.slice(1);
+  var city = inputs.city;
+  var comfort = inputs.comfort;
+
+  if (comfort <= 3) {
+    // Very shy — soft, question-based
+    return "Hi! I've been dancing " + style + " for a while now and I'm looking to connect more with the community. I came across your work and was wondering if you'd ever be open to connecting? No pressure at all — just putting myself out there a bit. 🙏";
+  } else if (comfort <= 6) {
+    // Middle ground — warm and conversational
+    return "Hey! I'm a " + inputs.level + " " + style + " dancer based in " + (city === "flexible" || city === "online" ? "my area" : city) + " and I'm looking to " + goalPhrase(inputs.goal) + ". Your energy really resonates with me — would love to connect and see if there's a fit. 🔥";
+  } else {
+    // Confident — direct and specific
+    return "What's good! I'm a " + inputs.level + " " + style + " dancer in " + (city === "flexible" || city === "online" ? "the area" : city) + " and I'm specifically looking to " + goalPhrase(inputs.goal) + ". I've been watching your work and think we'd vibe well — down to link up or chat about " + type.label.toLowerCase() + " opportunities?";
+  }
+}
+
+function goalPhrase(goal) {
+  var map = {
+    foundations:"sharpen my foundations",
+    perform:"find performance opportunities",
+    audition:"prep for auditions",
+    battle:"get into the battle circuit",
+    community:"build real community",
+    choreography:"develop my choreography",
+    confidence:"build my confidence on the floor"
+  };
+  return map[goal] || "grow as a dancer";
+}
+
+/* ── SAFETY REMINDER POOL ──────────────────────────────
+   Rotates based on connection type and comfort score.
+──────────────────────────────────────────────────────── */
+function getSafety(type, inputs) {
+  var pool = [
+    "Always meet new connections in public, well-lit spaces for the first time — a studio, community center, or public park.",
+    "Trust your gut. If a session, crew, or instructor makes you feel unsafe or disrespected, it's okay to leave. The right community will make you feel welcome.",
+    "The street dance community runs on trust and mutual respect. Protect your energy by surrounding yourself with people who pour into you as much as you pour into them.",
+    "Before joining any group, observe how members treat each other, newcomers, and people outside their circle.",
+    "When reaching out to strangers online, keep early conversations in public DMs. Don't share personal contact information until you've established trust.",
+    "Real mentors and instructors will never pressure you into anything outside your comfort zone. Your growth, your pace.",
+  ];
+  if (inputs.comfort <= 4) {
+    return "Since you mentioned you're a bit shy about reaching out: start small. Attend one open event as an observer. You don't have to dance on day one. Just showing up consistently builds the trust that opens doors. 🤝";
+  }
+  if (type.id === "crewaudition" || type.id === "battle") {
+    return pool[3];
+  }
+  if (type.id === "privatecoach") {
+    return pool[4];
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* ── MAIN MATCHING FUNCTION ────────────────────────────
+   Called when the user clicks the submit button.
+──────────────────────────────────────────────────────── */
+document.getElementById("find-btn").addEventListener("click", function() {
+
+  // Gather inputs
+  var inputs = {
+    style:       document.getElementById("style").value,
+    level:       document.getElementById("level").value,
+    seeking:     document.getElementById("seeking").value,
+    city:        document.getElementById("city").value,
+    goal:        document.getElementById("goal").value,
+    availability:document.getElementById("availability").value,
+    environment: document.getElementById("environment").value,
+    budget:      document.getElementById("budget").value,
+    comfort:     parseInt(document.getElementById("comfort").value, 10),
+  };
+
+  // Require core fields
+  if (!inputs.style || !inputs.level || !inputs.seeking || !inputs.city || !inputs.goal) {
+    alert("Please fill in your Style, Level, What You're Looking For, City, and Main Goal to get your matches.");
+    return;
+  }
+
+  // Score all connection types
+  var scored = CONNECTION_TYPES.map(function(type) {
+    return { type: type, score: scoreType(type, inputs) };
+  });
+
+  // Sort descending
+  scored.sort(function(a, b) { return b.score - a.score; });
+
+  // Top 3
+  var top3 = scored.slice(0, 3);
+  var best = top3[0];
+
+  // ── RENDER 3 CARDS ──
+  var cardsHTML = "";
+  var cardColors = ["card-1","card-2","card-3"];
+  var rankLabels = ["#1 BEST MATCH","#2 STRONG FIT","#3 ALSO CONSIDER"];
+  top3.forEach(function(item, i) {
+    cardsHTML += '<div class="match-card '+cardColors[i]+'">'
+      + '<div class="card-rank">'+rankLabels[i]+'</div>'
+      + '<div class="card-title">'+item.type.emoji+' '+item.type.label+'</div>'
+      + '<div class="card-score">Match: <span>'+item.score+'%</span> · '+item.type.priceLabel+'</div>'
+      + '<div class="card-why">'+item.type.why.substring(0,100)+'…</div>'
+      + '</div>';
+  });
+  document.getElementById("cards-grid").innerHTML = cardsHTML;
+
+  // ── RENDER TOP MATCH DEEP DIVE ──
+  var t = best.type;
+  document.getElementById("res-title").textContent = t.emoji + " " + t.label;
+
+  // Score chips
+  var cityName = document.getElementById("city").options[document.getElementById("city").selectedIndex].text;
+  var chipHTML =
+    '<div class="score-chip lime"><span class="dot"></span>' + best.score + '% Match</div>'
+    + '<div class="score-chip cyan"><span class="dot"></span>' + t.priceLabel + '</div>'
+    + '<div class="score-chip amber"><span class="dot"></span>' + inputs.level.charAt(0).toUpperCase()+inputs.level.slice(1) + '</div>'
+    + '<div class="score-chip pink"><span class="dot"></span>' + cityName + '</div>';
+  document.getElementById("res-score-row").innerHTML = chipHTML;
+
+  // Strength bar
+  document.getElementById("res-pct").textContent = best.score + " / 100";
+  setTimeout(function() {
+    document.getElementById("res-bar").style.width = best.score + "%";
+  }, 100);
+
+  // Why text — include city flavor
+  var cityFlavor = CITY_FLAVOR[inputs.city] || "";
+  var whyText = t.why + (cityFlavor ? " " + cityFlavor : "");
+  document.getElementById("res-why-text").innerHTML = whyText;
+
+  // Next step
+  document.getElementById("res-next-text").textContent = t.next;
+
+  // Message template
+  document.getElementById("res-msg").textContent = buildMessage(t, inputs);
+
+  // Safety
+  document.getElementById("res-safety").textContent = getSafety(t, inputs);
+
+  // Show results and scroll
+  var resultsEl = document.getElementById("results");
+  resultsEl.style.display = "block";
+  setTimeout(function() {
+    resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 100);
+});
+</script>
+</body>
+</html>
